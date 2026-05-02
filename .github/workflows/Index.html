@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BWCA Trip">
+<title>BWCA Trip Checklist</title>
+<style>
+  :root {
+    --forest-dark: #1a3a18;
+    --forest-mid: #2d5a27;
+    --forest-light: #3d6b35;
+    --earth: #7a5c2e;
+    --earth-light: #b8934a;
+    --parchment: #f5f0e8;
+    --parchment-dark: #e8e0cc;
+    --ink: #2a1f0e;
+    --ink-light: #5a4a2a;
+    --danger: #8b2020;
+    --water: #1a4a5a;
+    --water-mid: #2a6a7a;
+    --sage: #a8c89a;
+    --cream: #fffdf7;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+font-family: Georgia, ‘Times New Roman’, serif;
+background: var(–parchment);
+color: var(–ink);
+min-height: 100vh;
+max-width: 680px;
+margin: 0 auto;
+}
+
+/* ── HEADER ── */
+.header {
+background: linear-gradient(160deg, var(–forest-dark) 0%, var(–forest-mid) 55%, var(–forest-dark) 100%);
+color: var(–parchment);
+padding: 32px 20px 22px;
+position: relative;
+overflow: hidden;
+}
+.header::before {
+content: ‘🌲’;
+position: absolute; top: -10px; right: -10px;
+font-size: 130px; opacity: 0.06; line-height: 1;
+pointer-events: none; user-select: none;
+}
+.header::after {
+content: ‘🌲’;
+position: absolute; bottom: -25px; left: 5px;
+font-size: 105px; opacity: 0.05; line-height: 1;
+pointer-events: none; user-select: none;
+}
+.header-inner { position: relative; z-index: 1; }
+.header-eyebrow {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 10px; letter-spacing: 3px;
+text-transform: uppercase; color: var(–sage);
+margin-bottom: 6px;
+}
+.header h1 {
+font-size: 28px; font-weight: 700;
+letter-spacing: -0.5px; line-height: 1.15;
+margin-bottom: 3px;
+}
+.header h2 {
+font-size: 14px; font-weight: 400;
+font-style: italic; color: #c8e0c0;
+margin-bottom: 18px;
+}
+.progress-bar-track {
+background: rgba(255,255,255,0.15);
+border-radius: 20px; height: 9px;
+overflow: hidden; margin-bottom: 7px;
+}
+.progress-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, #7bc67a, #b0e8ac);
+border-radius: 20px;
+transition: width 0.5s cubic-bezier(.4,0,.2,1);
+min-width: 0;
+}
+.progress-label {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 12px; color: #c8e0c0;
+}
+
+/* ── TABS ── */
+.tabs {
+display: flex;
+background: var(–forest-mid);
+border-bottom: 3px solid var(–forest-dark);
+position: sticky; top: 0; z-index: 100;
+}
+.tab-btn {
+flex: 1; padding: 13px 4px;
+background: transparent; color: #c8e0c0;
+border: none; cursor: pointer;
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 11.5px; font-weight: 600;
+letter-spacing: 0.2px;
+transition: all 0.2s;
+border-bottom: 3px solid transparent;
+margin-bottom: -3px;
+}
+.tab-btn.active {
+background: var(–parchment);
+color: var(–forest-mid);
+border-bottom: 3px solid var(–parchment);
+}
+
+/* ── TAB PANELS ── */
+.tab-panel { display: none; padding-bottom: 48px; }
+.tab-panel.active { display: block; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+display: flex; justify-content: flex-end;
+padding: 12px 16px 0;
+}
+.reset-btn {
+background: transparent;
+border: 1px solid #b8a88a;
+color: #7a6040;
+border-radius: 20px;
+padding: 5px 14px;
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 11px; cursor: pointer;
+transition: all 0.2s;
+}
+.reset-btn:hover { background: #b8a88a; color: #fff; }
+
+/* ── SECTION ── */
+.section { margin: 10px 14px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.09); }
+.section-header {
+width: 100%; display: flex;
+align-items: center; justify-content: space-between;
+color: #fff; border: none;
+padding: 13px 16px; cursor: pointer;
+text-align: left;
+transition: filter 0.15s;
+}
+.section-header:active { filter: brightness(0.9); }
+.section-header-left { display: flex; align-items: center; gap: 10px; }
+.section-icon { font-size: 19px; }
+.section-title {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-weight: 700; font-size: 14px; letter-spacing: 0.3px;
+}
+.section-header-right { display: flex; align-items: center; gap: 9px; }
+.section-badge {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 12px; font-weight: 600;
+background: rgba(255,255,255,0.22);
+padding: 2px 10px; border-radius: 12px;
+transition: background 0.3s;
+}
+.section-badge.complete { background: rgba(255,255,255,0.38); }
+.section-chevron { font-size: 11px; opacity: 0.7; transition: transform 0.25s; }
+.section-chevron.open { transform: rotate(180deg); }
+
+.section-items { background: var(–cream); max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+.section-items.open { max-height: 9999px; }
+
+/* ── ITEM ── */
+.item {
+display: flex; align-items: flex-start; gap: 12px;
+padding: 11px 14px;
+border-bottom: 1px solid #f0ebe0;
+cursor: pointer;
+background: var(–cream);
+transition: background 0.18s;
+-webkit-user-select: none; user-select: none;
+}
+.item:last-child { border-bottom: none; }
+.item:active { background: #f0f7ee; }
+.item.checked { background: #f0f7ee; }
+
+.checkbox {
+width: 21px; height: 21px;
+border-radius: 5px;
+border: 2px solid #c0b898;
+background: transparent;
+flex-shrink: 0; margin-top: 1px;
+display: flex; align-items: center; justify-content: center;
+transition: all 0.2s;
+font-size: 13px; font-weight: bold; color: #fff;
+line-height: 1;
+}
+.item.checked .checkbox { border-color: var(–section-color, var(–forest-mid)); background: var(–section-color, var(–forest-mid)); }
+
+.item-text {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13.5px; line-height: 1.45; color: var(–ink);
+transition: all 0.2s; flex: 1;
+}
+.item.checked .item-text { color: #9aaa8a; text-decoration: line-through; }
+.item-tip {
+margin-top: 4px;
+font-size: 11.5px; color: var(–ink-light);
+font-style: italic; line-height: 1.4;
+font-family: ‘Trebuchet MS’, sans-serif;
+}
+
+/* ── CONTACT CARD ── */
+.contact-card {
+margin: 16px 14px 0;
+background: linear-gradient(135deg, var(–forest-mid), var(–forest-dark));
+border-radius: 12px; padding: 16px; color: var(–parchment);
+}
+.contact-eyebrow {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+color: var(–sage); margin-bottom: 5px;
+}
+.contact-name { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.contact-details {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13px; color: #c8e0c0; line-height: 1.9;
+}
+
+/* ── RULES TAB ── */
+.rules-intro {
+padding: 14px 14px 0;
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13px; color: var(–ink-light);
+font-style: italic; line-height: 1.5;
+}
+.rule-card {
+display: flex; gap: 12px;
+padding: 13px; margin: 10px 14px 0;
+background: var(–cream); border-radius: 10px;
+box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.rule-card.important { border-left: 4px solid var(–danger); }
+.rule-card.normal { border-left: 4px solid var(–forest-mid); }
+.rule-num {
+width: 24px; height: 24px;
+border-radius: 50%;
+color: #fff; display: flex; align-items: center; justify-content: center;
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.rule-text {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13px; line-height: 1.5; color: var(–ink);
+}
+.bear-box {
+margin: 12px 14px 0;
+background: #fff8e8;
+border: 1px solid #d4b87a; border-radius: 10px; padding: 14px;
+}
+.bear-box-title {
+font-weight: 700; font-size: 13px;
+font-family: ‘Trebuchet MS’, sans-serif;
+margin-bottom: 6px; color: #7a5010;
+}
+.bear-box-text {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 12.5px; color: #5a4020; line-height: 1.55;
+}
+
+/* ── TIPS TAB ── */
+.tips-intro {
+padding: 14px 14px 0;
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13px; color: var(–ink-light);
+font-style: italic; line-height: 1.5;
+}
+.tip-card {
+display: flex; gap: 12px;
+padding: 13px; margin: 10px 14px 0;
+background: var(–cream); border-radius: 10px;
+box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+border-left: 4px solid var(–forest-mid);
+}
+.tip-icon { font-size: 20px; flex-shrink: 0; }
+.tip-text {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 13px; line-height: 1.55; color: var(–ink);
+}
+.fish-box {
+margin: 12px 14px 0;
+background: #f0f7ee;
+border: 1px solid #8ec88a; border-radius: 10px; padding: 14px;
+}
+.fish-box-title {
+font-weight: 700; font-size: 14px;
+font-family: ‘Trebuchet MS’, sans-serif;
+margin-bottom: 10px; color: #1a5a2a;
+}
+.fish-row { margin-bottom: 8px; line-height: 1.5; }
+.fish-row:last-child { margin-bottom: 0; }
+.fish-name {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-weight: 700; font-size: 12px; color: var(–forest-mid);
+}
+.fish-desc {
+font-family: ‘Trebuchet MS’, sans-serif;
+font-size: 12px; color: #2a3a1a;
+}
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-eyebrow">Way To Go Canoe Outfitters &bull; Ely, MN</div>
+    <h1>🏕️ Boundary Waters</h1>
+    <h2>Week-Long Canoe Trip Checklist</h2>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 0 items packed — 0% ready</div>
+  </div>
+</div>
+
+<!-- TABS -->
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('checklist', this)">📦 Packing List</button>
+  <button class="tab-btn" onclick="switchTab('rules', this)">📜 Rules</button>
+  <button class="tab-btn" onclick="switchTab('tips', this)">💡 Pro Tips</button>
+</div>
+
+<!-- ═══════════════════ CHECKLIST TAB ═══════════════════ -->
+
+<div class="tab-panel active" id="tab-checklist">
+  <div class="toolbar">
+    <button class="reset-btn" onclick="resetAll()">Reset All</button>
+  </div>
+  <div id="sections-container"></div>
+
+  <div class="contact-card">
+    <div class="contact-eyebrow">Your Outfitter</div>
+    <div class="contact-name">Way To Go Canoe Outfitters</div>
+    <div class="contact-details">
+      📍 1920 E. Sheridan St., Ely, MN 55731<br>
+      📞 218-365-7676<br>
+      ✉️ WayToGoOutfitters@gmail.com<br>
+      🌐 WayToGoOutfitters.com
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ RULES TAB ═══════════════════ -->
+
+<div class="tab-panel" id="tab-rules">
+  <p class="rules-intro">These are the official BWCAW rules. Violations can result in fines and harm the wilderness. All permit holders must watch the Leave No Trace video series before entering.</p>
+  <div id="rules-container"></div>
+  <div class="bear-box" style="margin-bottom:0">
+    <div class="bear-box-title">🐻 Bear Aware Food Storage Order</div>
+    <div class="bear-box-text">The USFS requires food and attractants be stored at least 12 ft above ground and 6 ft horizontally from a tree trunk — OR stored in an IGBC-certified bear-resistant container. Attractants include food, food containers, soap, lip balm, toothpaste, and all refuse.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TIPS TAB ═══════════════════ -->
+
+<div class="tab-panel" id="tab-tips">
+  <p class="tips-intro">Curated tips from Way To Go Outfitters' 40+ years of experience, BWCA guides, and fellow paddlers.</p>
+  <div id="tips-container"></div>
+  <div class="fish-box">
+    <div class="fish-box-title">🎣 Quick Fishing Reference</div>
+    <div class="fish-row"><span class="fish-name">Walleye: </span><span class="fish-desc">Best at dusk near rocky points &amp; drop-offs, 10–20 ft deep. Use jigs, crank baits, steel leaders. Most active at sunset — nocturnal due to light-sensitive eyes.</span></div>
+    <div class="fish-row"><span class="fish-name">Smallmouth Bass: </span><span class="fish-desc">Look along weed lines, submerged logs &amp; boulders. Topwater lures can be deadly. Will break the surface cartwheeling when hooked!</span></div>
+    <div class="fish-row"><span class="fish-name">Northern Pike: </span><span class="fish-desc">ALWAYS use a steel leader — their teeth will cut regular line. Target large weed beds. They'll strike almost anything. Daytime predators.</span></div>
+    <div class="fish-row"><span class="fish-name">Lake Trout: </span><span class="fish-desc">Deep water (50–100 ft in summer) near rocky bottoms with quick drop-offs. Spawn in shallow water in late September.</span></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const SECTIONS = [
+  {
+    id: 'pretripdo', icon: '📋', label: 'Before You Go', color: '#2d5a27',
+    items: [
+      { id: 'pt1', text: 'Confirm trip details & permit with Way To Go Outfitters (218-365-7676)' },
+      { id: 'pt2', text: 'Send completed Food Menu Planner to WayToGoOutfitters@gmail.com ASAP' },
+      { id: 'pt3', text: 'Ensure ALL party member names are listed on the permit' },
+      { id: 'pt4', text: 'Watch the BWCAW Leave No Trace video series (required before permit pickup)' },
+      { id: 'pt5', text: 'Pick up permit in person at designated issue station on entry date (or day before)' },
+      { id: 'pt6', text: 'Obtain a Minnesota fishing license (required for all anglers)', tip: 'Available online at mndnr.gov or at local bait shops near Ely.' },
+      { id: 'pt7', text: 'Leave a detailed trip itinerary with a friend or family member at home', tip: 'Include entry point, planned route, expected return date, and an emergency contact number.' },
+      { id: 'pt8', text: 'Get maps & ask Way To Go to mark your fishing holes, reefs, bays & drop-offs', tip: 'Maps and waterproof map cases are available directly at Way To Go Outfitters.' },
+      { id: 'pt9', text: 'Check for any Forest Service road closures or alerts before driving to entry point', tip: 'As of May 2026, washouts affect Bower Trout & Ram Lake entry points — confirm yours is open.' },
+      { id: 'pt10', text: 'Remove all food from cans/glass — NO cans or glass bottles allowed in BWCAW or Quetico' },
+      { id: 'pt11', text: 'Practice packing for a single portage — aim to carry everything in one trip if possible' },
+    ]
+  },
+  {
+    id: 'clothing', icon: '👕', label: 'Clothing', color: '#3d6b35',
+    items: [
+      { id: 'c1', text: '1 set quality rain gear — waterproof hooded jacket AND pants', tip: 'Pack rain gear last/on top so it\'s always instantly accessible.' },
+      { id: 'c2', text: '1–2 pairs long pants (non-cotton, quick-drying)', tip: 'Long pants protect against sun, insects, and vegetation while paddling — highly recommended.' },
+      { id: 'c3', text: '2 lightweight long-sleeved shirts (at least one non-cotton)' },
+      { id: 'c4', text: '2+ sets underwear; 1–2 t-shirts' },
+      { id: 'c5', text: '1 warm non-cotton top — fleece, poly, or wool long-sleeve' },
+      { id: 'c6', text: '1 pair shorts (optional); 1 pair swim trunks/suit (optional)' },
+      { id: 'c7', text: '3+ pairs socks — wool or non-cotton strongly preferred', tip: 'Pro tip: wear the same "wet socks" each travel day, then switch to dry socks at camp.' },
+      { id: 'c8', text: '1 pair cotton socks (for around camp only)' },
+      { id: 'c9', text: 'Long underwear — synthetic or wool (yes, even in summer for cold nights)' },
+      { id: 'c10', text: '1 stuff sack large enough to fit all clothing in', tip: 'Avoid cotton overall — it stays dangerously cold when wet and takes forever to dry.' },
+    ]
+  },
+  {
+    id: 'footwear', icon: '👟', label: 'Footwear', color: '#7a5c2e',
+    items: [
+      { id: 'f1', text: 'Travel shoes: old running shoes with good ankle support (will get fully submerged)', tip: 'These WILL be underwater every time you enter/exit the canoe — use a pair you don\'t mind soaking.' },
+      { id: 'f2', text: 'Cooler conditions alternative: tall rubber boots with good support & traction' },
+      { id: 'f3', text: 'Dry camp shoes: sturdy sandals (Keen, Merrell), moccasins, or comfy runners', tip: 'Swap to dry shoes immediately upon reaching camp — your feet will thank you.' },
+      { id: 'f4', text: '⚠️ AVOID: flip flops, Crocs, strappy sandals, any open-toed footwear on the water', tip: 'Submerged rocks are ALWAYS slippery — closed-toe with ankle support is essential.' },
+    ]
+  },
+  {
+    id: 'head', icon: '🧢', label: 'Head & Sun Protection', color: '#8b6914',
+    items: [
+      { id: 'h1', text: 'Wide-brimmed hat for sun protection — non-negotiable on the water all day' },
+      { id: 'h2', text: '1–2 bandanas (versatile: head, neck, face, cooling cloth, camp rag)' },
+      { id: 'h3', text: 'Wool or synthetic knit cap for cool conditions (even in summer!)' },
+      { id: 'h4', text: 'Sunglasses with a lanyard or strap (so they don\'t go overboard)' },
+      { id: 'h5', text: 'High-SPF sunscreen — reapply every day, especially on the water' },
+      { id: 'h6', text: 'Lip balm with SPF' },
+      { id: 'h7', text: 'Skin/hand lotion (wind and sun are relentless out on the lake)' },
+      { id: 'h8', text: 'Insect repellent', tip: '⚠️ DEET will destroy your fishing line, tent waterproofing, and rain gear coatings. Apply carefully and keep away from all gear.' },
+      { id: 'h9', text: 'Head net (invaluable during peak bug season — especially early summer in BWCA)' },
+    ]
+  },
+  {
+    id: 'sleeping', icon: '⛺', label: 'Shelter & Sleep', color: '#1a4a5a',
+    items: [
+      { id: 's1', text: 'Tent (confirm if provided in your Way To Go outfitting package)' },
+      { id: 's2', text: 'Sleeping bag appropriate for nighttime temperatures' },
+      { id: 's3', text: 'Self-inflating foam sleeping pad — lay it open the moment you arrive to inflate fully' },
+      { id: 's4', text: 'Kitchen fly / tarp + ridge rope + guy lines', tip: 'Set with a high center ridge and steep pitch so rainwater doesn\'t pool. Also works as a windbreak.' },
+      { id: 's5', text: 'Camp pillow — or use a stuff sack filled with spare clothes, covered with an inside-out shirt' },
+    ]
+  },
+  {
+    id: 'safety', icon: '🩺', label: 'Safety & First Aid', color: '#8b2020',
+    items: [
+      { id: 'sa1', text: '🔴 LIFE JACKET — wear it at ALL times on the water. No exceptions, no excuses.' },
+      { id: 'sa2', text: 'Comprehensive First Aid kit: bandages, antiseptic ointment, ibuprofen, Steri-strips, tape, ace bandages' },
+      { id: 'sa3', text: 'All personal prescription medications — pack extra days\' supply' },
+      { id: 'sa4', text: 'Emergency whistle' },
+      { id: 'sa5', text: 'Satellite communicator e.g. Garmin InReach — NO cell service in the BWCA', tip: 'Carry 3 alternate ways to call for help: satellite communicator, signaling mirror, and whistle.' },
+      { id: 'sa6', text: 'Signaling mirror' },
+      { id: 'sa7', text: 'Duct tape — for emergency canoe and gear repairs' },
+    ]
+  },
+  {
+    id: 'navigation', icon: '🧭', label: 'Navigation & Electronics', color: '#1a4a5a',
+    items: [
+      { id: 'n1', text: 'Waterproof map(s) of your route + waterproof map case', tip: 'Way To Go will mark your maps with fishing holes, productive reefs, bays, and drop-offs.' },
+      { id: 'n2', text: 'Compass' },
+      { id: 'n3', text: 'Handheld GPS (optional but very useful in unfamiliar territory)' },
+      { id: 'n4', text: 'Headlamp (preferred over a flashlight — keeps hands free) + extra batteries' },
+      { id: 'n5', text: 'Cell phone — put on AIRPLANE MODE (even when powered off) to save battery for photos', tip: 'No cell service in the BWCA, but airplane mode dramatically extends battery life for the camera.' },
+      { id: 'n6', text: 'Camera + accessories in a waterproof Pelican Case or SealLine dry bag' },
+      { id: 'n7', text: 'Waterproof dry bags or large contractor trash bags to line all packs', tip: 'Line every pack with 1–2 large 4mm contractor bags. Water always collects in the canoe bottom.' },
+    ]
+  },
+  {
+    id: 'tools', icon: '🔧', label: 'Tools & Camp Essentials', color: '#4a3520',
+    items: [
+      { id: 't1', text: 'Pocket knife or multi-tool (Leatherman / Gerber type)' },
+      { id: 't2', text: '2 lighters' },
+      { id: 't3', text: 'Camp saw — for cutting firewood to proper 10" lengths' },
+      { id: 't4', text: 'Sewing kit, safety pins, a few clothespins' },
+      { id: 't5', text: 'Hand trowel (for "biffy" digging when no latrine — Way To Go provides for Quetico trips)' },
+      { id: 't6', text: 'Rope / paracord — for food pack hanging, tarp ridge lines, canoe tie-down' },
+      { id: 't7', text: 'Food pack hanging pulley system (confirm if provided by Way To Go)' },
+      { id: 't8', text: 'Small package of baby wipes — a genuine wilderness lifesaver for daily hygiene' },
+      { id: 't9', text: 'Neoprene gloves for cold-weather paddling; fleece gloves for around camp' },
+      { id: 't10', text: 'Optional luxuries: compact camp chairs, binoculars, field guides, playing cards, paper/pencil' },
+    ]
+  },
+  {
+    id: 'fishing', icon: '🎣', label: 'Fishing Gear', color: '#1a5a4a',
+    items: [
+      { id: 'fi1', text: 'Medium-action rod with 6–10 lb test line', tip: 'Don\'t assemble your rod until you\'re at camp — lash bare rods together inside the canoe while traveling.' },
+      { id: 'fi2', text: 'Spin-casting reel (packed separately in your portage pack while traveling)' },
+      { id: 'fi3', text: 'Serious fishing trip: 2 rods per person (in case of breakage — only one line in water at a time)' },
+      { id: 'fi4', text: 'Compact tackle box — lean selection only (everything gets portaged!)', tip: 'Way To Go rents complete fishing packages (rod, reel, tackle box) if you prefer not to bring your own.' },
+      { id: 'fi4a', text: '   • Crank baits: Rapala Floating Minnow, Shad Rap, Husky Jerk, Flicker Shad' },
+      { id: 'fi4b', text: '   • Jigs: 1/8-, 1/4-, 3/8-oz in variety of colors (use with Twister Tails or Gulp)' },
+      { id: 'fi4c', text: '   • Spinner baits: Mepp\'s Spinners sizes 1, 2, & 3 (with or without bucktail)' },
+      { id: 'fi4d', text: '   • Spoons: Dardevle silver, gold, and classic red-and-white' },
+      { id: 'fi4e', text: '   • Steel leaders — REQUIRED when fishing for northern pike' },
+      { id: 'fi4f', text: '   • Assorted hooks, split shot sinkers, swivels, slip bobber rigs' },
+      { id: 'fi5', text: 'Needle-nose pliers / multi-tool — essential for removing hooks from walleye & pike' },
+      { id: 'fi6', text: 'Fish glove — hand protection + great grip on slippery fish' },
+      { id: 'fi7', text: 'Collapsible landing net (optional)' },
+      { id: 'fi8', text: 'Stringer — plastic clip-type with sliding lock (keeps fish alive for catch-and-release)' },
+      { id: 'fi9', text: 'Fillet knife + sharpener + fillet board (optional)' },
+      { id: 'fi10', text: '⚠️ Fishing in Quetico (Canada)? Barbless hooks ONLY. NO live bait allowed.' },
+    ]
+  },
+  {
+    id: 'food', icon: '🍳', label: 'Food & Kitchen', color: '#5a3a10',
+    items: [
+      { id: 'fo1', text: 'Completed Food Menu Planner submitted to Way To Go (they pack your food)' },
+      { id: 'fo2', text: 'Cook pots / camp cookware set (confirm if included in your outfitting package)' },
+      { id: 'fo3', text: 'Dish cleaning kit: soap, scouring pads, SOS pads (typically included by Way To Go)' },
+      { id: 'fo4', text: 'Paper towels and trash bags (typically included)' },
+      { id: 'fo5', text: 'Matches, fire starter & lighter (typically included)' },
+      { id: 'fo6', text: 'Water filter + Nalgene bottle (included with all-inclusive; $7/day rental for partial outfitting)' },
+      { id: 'fo7', text: 'Water bucket (typically included)' },
+      { id: 'fo8', text: 'Liquid dish soap — coat the OUTSIDE of pots before open-fire cooking to ease soot cleanup' },
+      { id: 'fo9', text: 'Staples: squeeze margarine, vegetable oil, salt & pepper (typically included by Way To Go)' },
+      { id: 'fo10', text: 'Potable Aqua iodine tablets as backup water purification (available at Way To Go)' },
+    ]
+  },
+];
+
+const RULES = [
+  { text: '🔴 Maximum 9 people and 4 watercraft per group — at all times, everywhere in the BWCAW.', important: true },
+  { text: '🔴 Camp ONLY at designated BWCAW campsites (each has a fire grate & box latrine).', important: true },
+  { text: '🔴 NO cans or glass bottles anywhere in the BWCAW or Quetico Park.', important: true },
+  { text: 'Hang food pack minimum 12 ft off the ground and 6 ft from any tree trunk (includes ALL scented items: toothpaste, sunscreen, lip balm, trash bag).', important: false },
+  { text: 'NO fireworks of any kind — illegal throughout the entire BWCAW.', important: false },
+  { text: 'Only ONE fishing line per angler in the water at a time.', important: false },
+  { text: 'Quetico (Canada) only: barbless hooks ONLY; absolutely NO live bait allowed.', important: false },
+  { text: 'NEVER run rapids — your canoe is your only transportation. The risk is never worth it.', important: false },
+  { text: 'Get off the water IMMEDIATELY when you hear thunder or see lightning. Water conducts electricity.', important: false },
+  { text: 'Do NOT bury fish guts — leave on an unoccupied shoreline for wildlife, or pack out.', important: false },
+  { text: 'Pack out ALL trash — orange peels, toilet paper, everything. Leave No Trace. "Take only memories; leave only footprints."', important: false },
+  { text: 'Do NOT use soap (even "biodegradable") directly in the lake. Wash and dump wastewater at least 200 ft from shore.', important: false },
+  { text: 'NEVER take food into your tent. Empty your pockets too — mice, squirrels, and bears can smell it.', important: false },
+];
+
+const TIPS = [
+  { icon: '🛶', text: 'Step OUT of the canoe in shallow water near shore — never ram it onto rocks. Swing it sideways (parallel to shore) and get your feet wet.' },
+  { icon: '🎒', text: 'Pack for a single portage. Each canoe is its own portage team — whoever carries the boat carries a light, bulky pack. Aim to keep that canoe-carrier pack between 20–30 lbs.' },
+  { icon: '🌧️', text: 'Pack your rain gear LAST so it sits on top and is instantly reachable when skies open up.' },
+  { icon: '🐻', text: 'Bears are excellent swimmers — island campsites are NOT bear-proof. Always hang your food pack when you leave camp and every night, no matter what.' },
+  { icon: '🦟', text: 'Choose campsites open to the prevailing wind for far fewer bugs. A light breeze is your best insect repellent.' },
+  { icon: '🔦', text: 'Do a flashlight check for stowaway mosquitoes before zipping the tent at night. Never squish them against tent walls — it permanently stains the fabric.' },
+  { icon: '🌊', text: 'For safest drinking water: filter or boil. Never take water from small ponds, near beaver lodges, from shallow shoreline areas, or from moving water.' },
+  { icon: '🛌', text: 'Pack your sleeping bag by stuffing it foot-first into the stuff sack — better for the bag\'s loft long-term and far easier than rolling it.' },
+  { icon: '🍳', text: 'Coat the OUTSIDE of pots and pans with liquid dish soap before putting them on the campfire — carbon soot wipes off effortlessly when washing up.' },
+  { icon: '🪵', text: 'Use dead wood only, cut to 10" lengths. Use birch bark from fallen trees to start fires — never peel bark from a living tree, it can kill it.' },
+  { icon: '☀️', text: 'Layered clothing is the key to comfort — add layers to warm up, shed them to cool down. Never underestimate how cold nights and early mornings can get, even in summer.' },
+  { icon: '📱', text: 'Put your phone on airplane mode (even when it\'s "off") to dramatically extend battery life for trophy fish photos.' },
+  { icon: '🧻', text: 'Baby wipes are a genuine wilderness lifesaver for daily hygiene between swims. Don\'t skip them.' },
+  { icon: '🐟', text: 'Fillet fish FAR from your campsite — and anyone else\'s. Leave remains on an unoccupied shoreline for gulls, eagles, turtles & otter. Do NOT bury fish guts.' },
+  { icon: '⚡', text: 'In a storm, get off the water at the first sound of thunder. Avoid standing under tall trees or on tree roots, which can act as lightning conductors.' },
+  { icon: '🎣', text: 'A small tackle box with the RIGHT lures beats a giant one with too much. Way To Go will tell you exactly what\'s working for the time of year you\'re there.' },
+];
+
+// ─────────────────────────────────────────────
+//  STATE — persisted in localStorage
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'bwca_checklist_v1';
+const OPEN_KEY    = 'bwca_open_v1';
+
+let checked = {};
+let openSections = {};
+
+function loadState() {
+  try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { checked = {}; }
+  try { openSections = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); } catch(e) { openSections = {}; }
+  SECTIONS.forEach(s => { if (openSections[s.id] === undefined) openSections[s.id] = true; });
+}
+
+function saveChecked()  { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {} }
+function saveOpen()     { try { localStorage.setItem(OPEN_KEY,    JSON.stringify(openSections)); } catch(e) {} }
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+function totalItems() { return SECTIONS.reduce((a, s) => a + s.items.length, 0); }
+function checkedCount() { return Object.values(checked).filter(Boolean).length; }
+
+function updateProgress() {
+  const total = totalItems();
+  const done  = checkedCount();
+  const pct   = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressFill').style.width  = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${total} items packed — ${pct}% ready`;
+}
+
+function updateSectionBadge(sectionId) {
+  const s    = SECTIONS.find(x => x.id === sectionId);
+  const done = s.items.filter(i => checked[i.id]).length;
+  const badge = document.getElementById('badge-' + sectionId);
+  if (badge) {
+    badge.textContent = `${done}/${s.items.length}`;
+    badge.classList.toggle('complete', done === s.items.length);
+  }
+}
+
+function renderSections() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+
+  SECTIONS.forEach(sec => {
+    const isOpen = openSections[sec.id];
+    const done   = sec.items.filter(i => checked[i.id]).length;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'section';
+
+    // Header
+    const hdr = document.createElement('button');
+    hdr.className = 'section-header';
+    hdr.style.background = sec.color;
+    hdr.innerHTML = `
+      <div class="section-header-left">
+        <span class="section-icon">${sec.icon}</span>
+        <span class="section-title">${sec.label}</span>
+      </div>
+      <div class="section-header-right">
+        <span class="section-badge${done === sec.items.length ? ' complete' : ''}" id="badge-${sec.id}">${done}/${sec.items.length}</span>
+        <span class="section-chevron${isOpen ? ' open' : ''}" id="chev-${sec.id}">▼</span>
+      </div>`;
+    hdr.onclick = () => toggleSection(sec.id);
+
+    // Items container
+    const itemsWrap = document.createElement('div');
+    itemsWrap.className = 'section-items' + (isOpen ? ' open' : '');
+    itemsWrap.id = 'items-' + sec.id;
+
+    sec.items.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'item' + (checked[item.id] ? ' checked' : '');
+      row.id = 'row-' + item.id;
+      row.style.setProperty('--section-color', sec.color);
+      row.innerHTML = `
+        <div class="checkbox" id="chk-${item.id}">${checked[item.id] ? '✓' : ''}</div>
+        <div class="flex1">
+          <div class="item-text">${escHtml(item.text)}</div>
+          ${item.tip ? `<div class="item-tip">💬 ${escHtml(item.tip)}</div>` : ''}
+        </div>`;
+      row.onclick = () => toggleItem(item.id, sec.color);
+      itemsWrap.appendChild(row);
+    });
+
+    wrap.appendChild(hdr);
+    wrap.appendChild(itemsWrap);
+    container.appendChild(wrap);
+  });
+}
+
+function renderRules() {
+  const container = document.getElementById('rules-container');
+  container.innerHTML = '';
+  RULES.forEach((rule, idx) => {
+    const card = document.createElement('div');
+    card.className = `rule-card ${rule.important ? 'important' : 'normal'}`;
+    const num = document.createElement('div');
+    num.className = 'rule-num';
+    num.style.background = rule.important ? '#8b2020' : '#2d5a27';
+    num.textContent = idx + 1;
+    const txt = document.createElement('div');
+    txt.className = 'rule-text';
+    txt.textContent = rule.text;
+    card.appendChild(num);
+    card.appendChild(txt);
+    container.appendChild(card);
+  });
+}
+
+function renderTips() {
+  const container = document.getElementById('tips-container');
+  container.innerHTML = '';
+  TIPS.forEach(tip => {
+    const card = document.createElement('div');
+    card.className = 'tip-card';
+    card.innerHTML = `<span class="tip-icon">${tip.icon}</span><div class="tip-text">${escHtml(tip.text)}</div>`;
+    container.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  INTERACTIONS
+// ─────────────────────────────────────────────
+function toggleItem(id, color) {
+  checked[id] = !checked[id];
+  saveChecked();
+
+  const row = document.getElementById('row-' + id);
+  const chk = document.getElementById('chk-' + id);
+  if (checked[id]) {
+    row.classList.add('checked');
+    chk.textContent = '✓';
+    chk.style.background = color;
+    chk.style.borderColor = color;
+  } else {
+    row.classList.remove('checked');
+    chk.textContent = '';
+    chk.style.background = 'transparent';
+    chk.style.borderColor = '#c0b898';
+  }
+
+  const sec = SECTIONS.find(s => s.items.some(i => i.id === id));
+  if (sec) updateSectionBadge(sec.id);
+  updateProgress();
+}
+
+function toggleSection(id) {
+  openSections[id] = !openSections[id];
+  saveOpen();
+  const items = document.getElementById('items-' + id);
+  const chev  = document.getElementById('chev-' + id);
+  if (items) items.classList.toggle('open', openSections[id]);
+  if (chev)  chev.classList.toggle('open', openSections[id]);
+}
+
+function resetAll() {
+  if (!confirm('Reset all checked items? This cannot be undone.')) return;
+  checked = {};
+  saveChecked();
+  renderSections();
+  updateProgress();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+loadState();
+renderSections();
+renderRules();
+renderTips();
+updateProgress();
+</script>
+
+</body>
+</html>
